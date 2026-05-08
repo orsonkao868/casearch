@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>標案查詢</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f3f2ee;
+  --surface: #fff;
+  --border: #e2dfd8;
+  --border-strong: #c5c1b8;
+  --text: #17160f;
+  --text-2: #6a6760;
+  --text-3: #a09c96;
+  --accent: #1a4fc4;
+  --accent-bg: #eef3fd;
+  --radius: 5px;
+  --font: 'Noto Sans TC', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+html { font-size: 14px; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+a { color: inherit; text-decoration: none; }
+
+/* Header */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 10;
+}
+.header-inner {
+  max-width: 1000px; margin: 0 auto;
+  padding: 0 24px; height: 50px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
+.last-updated { font-size: 11px; color: var(--text-3); font-family: var(--mono); }
+
+/* Main */
+.main { max-width: 1000px; margin: 0 auto; padding: 28px 24px; }
+
+/* Search */
+.search-section { margin-bottom: 20px; }
+.search-row {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  align-items: center;
+}
+.search-row input,
+.search-row select {
+  font-family: var(--font); font-size: 13px;
+  color: var(--text); background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 7px 10px; outline: none;
+  transition: border-color 0.15s;
+}
+.search-row input { flex: 1; min-width: 180px; }
+.search-row input::placeholder { color: var(--text-3); }
+.search-row input:focus,
+.search-row select:focus { border-color: var(--accent); }
+.btn {
+  font-family: var(--font); font-size: 13px; font-weight: 500;
+  padding: 7px 16px; border-radius: var(--radius);
+  border: 1px solid transparent; cursor: pointer;
+  transition: background 0.1s, opacity 0.1s;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { opacity: 0.88; }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-outline { background: var(--surface); color: var(--text-2); border-color: var(--border); }
+.btn-outline:hover { background: var(--bg); }
+
+/* Stats */
+.stats-row { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+.stat {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px 16px;
+}
+.stat-label { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.07em; }
+.stat-value { font-size: 22px; font-weight: 600; font-family: var(--mono); margin-top: 1px; }
+
+/* Table header */
+.list-header {
+  display: grid;
+  grid-template-columns: 2.6fr 100px 88px 88px 100px 32px;
+  padding: 6px 14px;
+  font-size: 10px; font-weight: 500;
+  color: var(--text-3); text-transform: uppercase; letter-spacing: 0.07em;
+}
+/* Rows */
+.tender-list { display: flex; flex-direction: column; gap: 3px; }
+.row {
+  display: grid;
+  grid-template-columns: 2.6fr 100px 88px 88px 100px 32px;
+  align-items: center;
+  padding: 11px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.12s;
+  animation: fadeIn 0.2s ease both;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.row:hover { border-color: var(--border-strong); }
+
+.col-name { padding-right: 14px; }
+.tender-name {
+  font-size: 13px; font-weight: 500; line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tender-no {
+  font-size: 10px; color: var(--text-3); font-family: var(--mono);
+  margin-top: 3px; letter-spacing: 0.02em;
+}
+.col-cell {
+  font-size: 12px; color: var(--text-2); font-family: var(--mono);
+  padding-right: 8px;
+}
+.col-budget { font-size: 13px; color: var(--text); font-weight: 500; }
+.col-link { display: flex; justify-content: center; }
+.ext-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  color: var(--text-3);
+  transition: border-color 0.1s, color 0.1s, background 0.1s;
+  cursor: pointer; background: none;
+}
+.ext-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+
+/* State */
+.state-box {
+  text-align: center; padding: 56px 24px;
+  color: var(--text-3); font-size: 13px; line-height: 1.8;
+}
+.state-box strong { display: block; font-size: 15px; color: var(--text-2); margin-bottom: 6px; }
+.spinner {
+  display: inline-block; width: 20px; height: 20px;
+  border: 2px solid var(--border); border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin-bottom: 10px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.error-msg { color: #991b1b; font-size: 12px; margin-top: 6px; }
+
+/* Footer */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 14px 24px; font-size: 11px;
+  color: var(--text-3); text-align: center; margin-top: 40px;
+}
+
+@media (max-width: 680px) {
+  .list-header { display: none; }
+  .row { grid-template-columns: 1fr auto; row-gap: 2px; }
+  .col-cell:not(.col-budget) { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">標案查詢</div>
+    <div class="last-updated" id="lastUpdated"></div>
+  </div>
+</header>
+
+<main class="main">
+
+  <div class="search-section">
+    <div class="search-row">
+      <input type="text" id="kwInput" placeholder="關鍵字（案名、機關）" />
+      <input type="date" id="dateFrom" />
+      <span style="font-size:12px;color:var(--text-3);">至</span>
+      <input type="date" id="dateTo" />
+      <button class="btn btn-primary" id="searchBtn" onclick="doSearch()">查詢</button>
+      <button class="btn btn-outline" onclick="clearForm()">清除</button>
+    </div>
+    <div class="error-msg" id="errMsg"></div>
+  </div>
+
+  <div class="stats-row" id="statsRow" style="display:none">
+    <div class="stat">
+      <div class="stat-label">查詢結果</div>
+      <div class="stat-value" id="statCount">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">查詢關鍵字</div>
+      <div class="stat-value" id="statKw" style="font-size:14px;margin-top:4px">—</div>
+    </div>
+  </div>
+
+  <div class="list-header" id="listHeader" style="display:none">
+    <span>案名 / 案號</span>
+    <span>預算</span>
+    <span>公告日</span>
+    <span>截止日</span>
+    <span>開標時間</span>
+    <span></span>
+  </div>
+
+  <div class="tender-list" id="tenderList">
+    <div class="state-box">
+      <strong>輸入條件後按查詢</strong>
+      資料來源：政府電子採購網
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  資料來源：政府電子採購網（公共工程委員會）&nbsp;·&nbsp;
+  透過 <a href="https://pcc.g0v.ronny.tw" target="_blank" style="color:var(--accent)">pcc.g0v.ronny.tw</a> 開放 API 查詢
+</footer>
+
+<script>
+const API = 'https://pcc.g0v.ronny.tw/api'
+
+function fmt(n) {
+  if (!n || n === 0) return '—'
+  if (n >= 100000000) return (n / 100000000).toFixed(1) + '億'
+  if (n >= 10000) return Math.round(n / 10000) + '萬'
+  return n.toLocaleString()
+}
+
+function fmtDate(d) {
+  if (!d) return '—'
+  return String(d).slice(0, 10).replace(/-/g, '/')
+}
+
+function fmtDatetime(d) {
+  if (!d) return '—'
+  return String(d).slice(0, 16).replace('T', ' ').replace(/-/g, '/')
+}
+
+function extIcon() {
+  return `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1h4v4M11 1L5.5 6.5M5 3H2a1 1 0 00-1 1v6a1 1 0 001 1h6a1 1 0 001-1V8"/></svg>`
+}
+
+function mapRecord(r) {
+  const brief = r.brief || {}
+  const budget = parseInt(brief.amount || r['預算金額'] || 0) || 0
+
+  // 開標時間
+  let openingTime = r['開標時間'] || r.opening_date || brief.opening_date || null
+
+  // 截止日
+  let deadline = brief.deadline || r['截止投標日期'] || null
+
+  // 來源連結（直接連到政府採購網）
+  const url = r.filename
+    ? `https://web.pcc.gov.tw/prkms/tender/common/basic/readTenderBasic?primaryKey=${r.filename}`
+    : null
+
+  return {
+    name: brief.title || r['標案名稱'] || '（未命名）',
+    no: r.filename || r['標案案號'] || '',
+    org: r.unit_name || r['機關名稱'] || '',
+    budget,
+    publishDate: r.date || r['公告日期'] || null,
+    deadline,
+    openingTime,
+    url,
+  }
+}
+
+function renderRows(items) {
+  if (!items.length) {
+    return `<div class="state-box"><strong>查無結果</strong>請嘗試其他關鍵字或日期範圍</div>`
+  }
+  return items.map((t, i) => `
+    <div class="row" style="animation-delay:${Math.min(i * 0.03, 0.3)}s">
+      <div class="col-name">
+        <div class="tender-name">${esc(t.name)}</div>
+        ${t.no ? `<div class="tender-no">${esc(t.no)}</div>` : ''}
+      </div>
+      <div class="col-cell col-budget">${fmt(t.budget)}</div>
+      <div class="col-cell">${fmtDate(t.publishDate)}</div>
+      <div class="col-cell">${fmtDate(t.deadline)}</div>
+      <div class="col-cell">${fmtDatetime(t.openingTime)}</div>
+      <div class="col-link">
+        ${t.url
+          ? `<a class="ext-btn" href="${t.url}" target="_blank" rel="noreferrer" title="查看採購公告">${extIcon()}</a>`
+          : `<span class="ext-btn" style="opacity:.25;cursor:default">${extIcon()}</span>`
+        }
+      </div>
+    </div>
+  `).join('')
+}
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function setLoading(yes) {
+  const btn = document.getElementById('searchBtn')
+  btn.disabled = yes
+  btn.textContent = yes ? '查詢中...' : '查詢'
+}
+
+function setError(msg) {
+  document.getElementById('errMsg').textContent = msg
+}
+
+async function doSearch() {
+  const kw = document.getElementById('kwInput').value.trim()
+  const dateFrom = document.getElementById('dateFrom').value
+  const dateTo = document.getElementById('dateTo').value
+
+  if (!kw && !dateFrom) {
+    setError('請輸入關鍵字或選擇日期')
+    return
+  }
+  setError('')
+  setLoading(true)
+
+  const list = document.getElementById('tenderList')
+  const header = document.getElementById('listHeader')
+  const stats = document.getElementById('statsRow')
+
+  list.innerHTML = `<div class="state-box"><div class="spinner"></div><br>查詢中...</div>`
+  header.style.display = 'none'
+  stats.style.display = 'none'
+
+  try {
+    let records = []
+
+    if (kw) {
+      // 關鍵字搜尋
+      const url = `${API}/searchBrief?query=${encodeURIComponent(kw)}&size=100`
+      const res = await fetch(url)
+      if (!res.ok) throw new Error(`API 回應錯誤 ${res.status}`)
+      const data = await res.json()
+      records = data.records || []
+    } else if (dateFrom) {
+      // 依日期查詢
+      const d = dateFrom.replace(/-/g, '/')
+      const url = `${API}/tender/date/${d}`
+      const res = await fetch(url)
+      if (!res.ok) throw new Error(`API 回應錯誤 ${res.status}`)
+      const data = await res.json()
+      records = data.records || []
+    }
+
+    // 若有 dateTo，在前端再過濾
+    if (dateFrom && dateTo && records.length) {
+      records = records.filter(r => {
+        const d = r.date || ''
+        return d >= dateFrom && d <= dateTo
+      })
+    }
+
+    const items = records.map(mapRecord)
+
+    // 更新 stats
+    document.getElementById('statCount').textContent = items.length
+    document.getElementById('statKw').textContent = kw || dateFrom
+    stats.style.display = 'flex'
+
+    if (items.length) header.style.display = 'grid'
+
+    list.innerHTML = renderRows(items)
+
+    // 更新最後查詢時間
+    const now = new Date()
+    document.getElementById('lastUpdated').textContent =
+      `查詢時間 ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`
+
+  } catch (err) {
+    list.innerHTML = `<div class="state-box"><strong>查詢失敗</strong>${err.message}<br><br><span style="font-size:11px">pcc.g0v.ronny.tw API 可能暫時無法存取，請稍後再試</span></div>`
+    setError('')
+  } finally {
+    setLoading(false)
+  }
+}
+
+function clearForm() {
+  document.getElementById('kwInput').value = ''
+  document.getElementById('dateFrom').value = ''
+  document.getElementById('dateTo').value = ''
+  setError('')
+  document.getElementById('statsRow').style.display = 'none'
+  document.getElementById('listHeader').style.display = 'none'
+  document.getElementById('tenderList').innerHTML = `
+    <div class="state-box">
+      <strong>輸入條件後按查詢</strong>
+      資料來源：政府電子採購網
+    </div>`
+}
+
+// Enter 鍵觸發搜尋
+document.getElementById('kwInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doSearch()
+})
+</script>
+</body>
+</html>
