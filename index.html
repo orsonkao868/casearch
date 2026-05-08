@@ -23,154 +23,87 @@
   --mono: 'IBM Plex Mono', monospace;
 }
 html { font-size: 14px; }
-body {
-  font-family: var(--font);
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  min-height: 100vh;
-}
+body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; min-height: 100vh; }
 a { color: inherit; text-decoration: none; }
 
-/* Header */
-.header {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  position: sticky; top: 0; z-index: 10;
-}
-.header-inner {
-  max-width: 1000px; margin: 0 auto;
-  padding: 0 24px; height: 50px;
-  display: flex; align-items: center; justify-content: space-between;
-}
+.header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+.header-inner { max-width: 1000px; margin: 0 auto; padding: 0 24px; height: 50px; display: flex; align-items: center; justify-content: space-between; }
 .logo { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
-.last-updated { font-size: 11px; color: var(--text-3); font-family: var(--mono); }
+.header-note { font-size: 11px; color: var(--text-3); }
 
-/* Main */
 .main { max-width: 1000px; margin: 0 auto; padding: 28px 24px; }
 
-/* Search */
-.search-section { margin-bottom: 20px; }
-.search-row {
-  display: flex; gap: 8px; flex-wrap: wrap;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 12px 14px;
-  align-items: center;
-}
-.search-row input,
-.search-row select {
-  font-family: var(--font); font-size: 13px;
-  color: var(--text); background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 7px 10px; outline: none;
+.search-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 20px; }
+.search-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.search-row input, .search-row select {
+  font-family: var(--font); font-size: 13px; color: var(--text);
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 8px 10px; outline: none;
   transition: border-color 0.15s;
 }
-.search-row input { flex: 1; min-width: 180px; }
+.search-row input { flex: 1; min-width: 200px; }
 .search-row input::placeholder { color: var(--text-3); }
-.search-row input:focus,
-.search-row select:focus { border-color: var(--accent); }
-.btn {
-  font-family: var(--font); font-size: 13px; font-weight: 500;
-  padding: 7px 16px; border-radius: var(--radius);
-  border: 1px solid transparent; cursor: pointer;
-  transition: background 0.1s, opacity 0.1s;
-  white-space: nowrap;
-}
+.search-row input:focus, .search-row select:focus { border-color: var(--accent); }
+.search-hint { font-size: 11px; color: var(--text-3); margin-top: 10px; line-height: 1.6; }
+.search-hint a { color: var(--accent); }
+
+.btn { font-family: var(--font); font-size: 13px; font-weight: 500; padding: 8px 16px; border-radius: var(--radius); border: 1px solid transparent; cursor: pointer; transition: opacity 0.1s; white-space: nowrap; }
 .btn-primary { background: var(--accent); color: #fff; }
 .btn-primary:hover { opacity: 0.88; }
 .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-outline { background: var(--surface); color: var(--text-2); border-color: var(--border); }
 .btn-outline:hover { background: var(--bg); }
 
-/* Stats */
 .stats-row { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
-.stat {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 10px 16px;
-}
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 16px; }
 .stat-label { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.07em; }
 .stat-value { font-size: 22px; font-weight: 600; font-family: var(--mono); margin-top: 1px; }
 
-/* Table header */
 .list-header {
   display: grid;
-  grid-template-columns: 2.6fr 100px 88px 88px 100px 32px;
+  grid-template-columns: 2.4fr 110px 88px 88px 32px;
   padding: 6px 14px;
-  font-size: 10px; font-weight: 500;
-  color: var(--text-3); text-transform: uppercase; letter-spacing: 0.07em;
+  font-size: 10px; font-weight: 500; color: var(--text-3);
+  text-transform: uppercase; letter-spacing: 0.07em;
 }
-/* Rows */
 .tender-list { display: flex; flex-direction: column; gap: 3px; }
 .row {
   display: grid;
-  grid-template-columns: 2.6fr 100px 88px 88px 100px 32px;
-  align-items: center;
-  padding: 11px 14px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  transition: border-color 0.12s;
-  animation: fadeIn 0.2s ease both;
+  grid-template-columns: 2.4fr 110px 88px 88px 32px;
+  align-items: center; padding: 11px 14px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); transition: border-color 0.12s;
+  animation: fadeIn 0.18s ease both;
 }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 .row:hover { border-color: var(--border-strong); }
 
-.col-name { padding-right: 14px; }
-.tender-name {
-  font-size: 13px; font-weight: 500; line-height: 1.35;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
-.tender-no {
-  font-size: 10px; color: var(--text-3); font-family: var(--mono);
-  margin-top: 3px; letter-spacing: 0.02em;
-}
-.col-cell {
-  font-size: 12px; color: var(--text-2); font-family: var(--mono);
-  padding-right: 8px;
-}
+.col-main { padding-right: 14px; }
+.tender-name { font-size: 13px; font-weight: 500; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tender-no { font-size: 10px; color: var(--text-3); font-family: var(--mono); margin-top: 3px; }
+.col-cell { font-size: 12px; color: var(--text-2); font-family: var(--mono); padding-right: 8px; }
 .col-budget { font-size: 13px; color: var(--text); font-weight: 500; }
 .col-link { display: flex; justify-content: center; }
 .ext-btn {
   display: flex; align-items: center; justify-content: center;
   width: 26px; height: 26px;
   border: 1px solid var(--border); border-radius: var(--radius);
-  color: var(--text-3);
+  color: var(--text-3); cursor: pointer; background: none;
   transition: border-color 0.1s, color 0.1s, background 0.1s;
-  cursor: pointer; background: none;
 }
 .ext-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
 
-/* State */
-.state-box {
-  text-align: center; padding: 56px 24px;
-  color: var(--text-3); font-size: 13px; line-height: 1.8;
-}
+.state-box { text-align: center; padding: 56px 24px; color: var(--text-3); font-size: 13px; line-height: 1.9; }
 .state-box strong { display: block; font-size: 15px; color: var(--text-2); margin-bottom: 6px; }
-.spinner {
-  display: inline-block; width: 20px; height: 20px;
-  border: 2px solid var(--border); border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
-  margin-bottom: 10px;
-}
+.spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; margin-bottom: 8px; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.err { color: #991b1b; font-size: 12px; margin-top: 8px; }
 
-.error-msg { color: #991b1b; font-size: 12px; margin-top: 6px; }
+.footer { border-top: 1px solid var(--border); padding: 14px 24px; font-size: 11px; color: var(--text-3); text-align: center; margin-top: 40px; }
 
-/* Footer */
-.footer {
-  border-top: 1px solid var(--border);
-  padding: 14px 24px; font-size: 11px;
-  color: var(--text-3); text-align: center; margin-top: 40px;
-}
-
-@media (max-width: 680px) {
+@media (max-width: 640px) {
   .list-header { display: none; }
-  .row { grid-template-columns: 1fr auto; row-gap: 2px; }
+  .row { grid-template-columns: 1fr auto; }
   .col-cell:not(.col-budget) { display: none; }
 }
 </style>
@@ -180,22 +113,23 @@ a { color: inherit; text-decoration: none; }
 <header class="header">
   <div class="header-inner">
     <div class="logo">標案查詢</div>
-    <div class="last-updated" id="lastUpdated"></div>
+    <div class="header-note">政府電子採購網</div>
   </div>
 </header>
 
 <main class="main">
-
-  <div class="search-section">
+  <div class="search-wrap">
     <div class="search-row">
-      <input type="text" id="kwInput" placeholder="關鍵字（案名、機關）" />
-      <input type="date" id="dateFrom" />
-      <span style="font-size:12px;color:var(--text-3);">至</span>
-      <input type="date" id="dateTo" />
+      <input type="text" id="kwInput" placeholder="輸入案名、機關或案號關鍵字..." />
       <button class="btn btn-primary" id="searchBtn" onclick="doSearch()">查詢</button>
-      <button class="btn btn-outline" onclick="clearForm()">清除</button>
+      <button class="btn btn-outline" onclick="clearAll()">清除</button>
     </div>
-    <div class="error-msg" id="errMsg"></div>
+    <div class="search-hint">
+      資料來源：<a href="https://web.pcc.gov.tw" target="_blank">政府電子採購網</a>，透過
+      <a href="https://pcc.g0v.ronny.tw" target="_blank">pcc.g0v.ronny.tw</a> 開放 API 查詢。
+      若查詢失敗可直接前往 <a href="https://web.pcc.gov.tw/prkms/tender/common/bulletinList" target="_blank">採購網搜尋</a>。
+    </div>
+    <div class="err" id="errMsg"></div>
   </div>
 
   <div class="stats-row" id="statsRow" style="display:none">
@@ -204,8 +138,8 @@ a { color: inherit; text-decoration: none; }
       <div class="stat-value" id="statCount">0</div>
     </div>
     <div class="stat">
-      <div class="stat-label">查詢關鍵字</div>
-      <div class="stat-value" id="statKw" style="font-size:14px;margin-top:4px">—</div>
+      <div class="stat-label">關鍵字</div>
+      <div class="stat-value" id="statKw" style="font-size:14px;margin-top:5px">—</div>
     </div>
   </div>
 
@@ -214,204 +148,164 @@ a { color: inherit; text-decoration: none; }
     <span>預算</span>
     <span>公告日</span>
     <span>截止日</span>
-    <span>開標時間</span>
     <span></span>
   </div>
 
   <div class="tender-list" id="tenderList">
     <div class="state-box">
-      <strong>輸入條件後按查詢</strong>
-      資料來源：政府電子採購網
+      <strong>輸入關鍵字後按查詢</strong>
+      例：輸入「資訊安全」、「工程」、機關名稱等
     </div>
   </div>
-
 </main>
 
 <footer class="footer">
-  資料來源：政府電子採購網（公共工程委員會）&nbsp;·&nbsp;
-  透過 <a href="https://pcc.g0v.ronny.tw" target="_blank" style="color:var(--accent)">pcc.g0v.ronny.tw</a> 開放 API 查詢
+  資料來源：中華民國政府電子採購網（公共工程委員會）
 </footer>
 
 <script>
-const API = 'https://pcc.g0v.ronny.tw/api'
+// 使用多個 CORS proxy 輪流嘗試，提高可靠度
+const PROXIES = [
+  url => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+  url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+]
+
+const PCC_SEARCH = 'https://pcc.g0v.ronny.tw/api/search'
 
 function fmt(n) {
-  if (!n || n === 0) return '—'
+  n = parseInt(n) || 0
+  if (!n) return '—'
   if (n >= 100000000) return (n / 100000000).toFixed(1) + '億'
   if (n >= 10000) return Math.round(n / 10000) + '萬'
   return n.toLocaleString()
 }
-
 function fmtDate(d) {
   if (!d) return '—'
-  return String(d).slice(0, 10).replace(/-/g, '/')
+  return String(d).slice(0,10).replace(/-/g,'/')
 }
-
-function fmtDatetime(d) {
-  if (!d) return '—'
-  return String(d).slice(0, 16).replace('T', ' ').replace(/-/g, '/')
-}
-
 function extIcon() {
   return `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1h4v4M11 1L5.5 6.5M5 3H2a1 1 0 00-1 1v6a1 1 0 001 1h6a1 1 0 001-1V8"/></svg>`
+}
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+}
+
+async function fetchWithFallback(targetUrl) {
+  // 先嘗試直連
+  try {
+    const r = await fetch(targetUrl, { signal: AbortSignal.timeout(6000) })
+    if (r.ok) return r.json()
+  } catch(_) {}
+
+  // 再嘗試各個 proxy
+  for (const proxy of PROXIES) {
+    try {
+      const r = await fetch(proxy(targetUrl), { signal: AbortSignal.timeout(8000) })
+      if (r.ok) {
+        const text = await r.text()
+        return JSON.parse(text)
+      }
+    } catch(_) {}
+  }
+  throw new Error('所有查詢方式均失敗')
 }
 
 function mapRecord(r) {
   const brief = r.brief || {}
-  const budget = parseInt(brief.amount || r['預算金額'] || 0) || 0
-
-  // 開標時間
-  let openingTime = r['開標時間'] || r.opening_date || brief.opening_date || null
-
-  // 截止日
-  let deadline = brief.deadline || r['截止投標日期'] || null
-
-  // 來源連結（直接連到政府採購網）
-  const url = r.filename
-    ? `https://web.pcc.gov.tw/prkms/tender/common/basic/readTenderBasic?primaryKey=${r.filename}`
-    : null
-
+  // 來源連結：優先用 pcc.g0v 頁面，再用官方採購網
+  const filename = r.filename || ''
+  let url = null
+  if (filename) {
+    url = `https://web.pcc.gov.tw/prkms/tender/common/basic/readTenderBasic?primaryKey=${filename}`
+  }
   return {
     name: brief.title || r['標案名稱'] || '（未命名）',
-    no: r.filename || r['標案案號'] || '',
+    no: filename || r['標案案號'] || '',
     org: r.unit_name || r['機關名稱'] || '',
-    budget,
-    publishDate: r.date || r['公告日期'] || null,
-    deadline,
-    openingTime,
+    budget: parseInt(brief.amount || r['預算金額'] || 0) || 0,
+    publishDate: r.date || null,
+    deadline: brief.deadline || r['截止投標日期'] || null,
     url,
   }
 }
 
 function renderRows(items) {
   if (!items.length) {
-    return `<div class="state-box"><strong>查無結果</strong>請嘗試其他關鍵字或日期範圍</div>`
+    return `<div class="state-box"><strong>查無結果</strong>請嘗試其他關鍵字</div>`
   }
   return items.map((t, i) => `
-    <div class="row" style="animation-delay:${Math.min(i * 0.03, 0.3)}s">
-      <div class="col-name">
+    <div class="row" style="animation-delay:${Math.min(i*0.025,0.25)}s">
+      <div class="col-main">
         <div class="tender-name">${esc(t.name)}</div>
         ${t.no ? `<div class="tender-no">${esc(t.no)}</div>` : ''}
       </div>
       <div class="col-cell col-budget">${fmt(t.budget)}</div>
       <div class="col-cell">${fmtDate(t.publishDate)}</div>
       <div class="col-cell">${fmtDate(t.deadline)}</div>
-      <div class="col-cell">${fmtDatetime(t.openingTime)}</div>
       <div class="col-link">
         ${t.url
-          ? `<a class="ext-btn" href="${t.url}" target="_blank" rel="noreferrer" title="查看採購公告">${extIcon()}</a>`
-          : `<span class="ext-btn" style="opacity:.25;cursor:default">${extIcon()}</span>`
-        }
+          ? `<a class="ext-btn" href="${esc(t.url)}" target="_blank" rel="noreferrer" title="查看採購公告">${extIcon()}</a>`
+          : `<span class="ext-btn" style="opacity:.2;cursor:default">${extIcon()}</span>`}
       </div>
     </div>
   `).join('')
 }
 
-function esc(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-}
-
-function setLoading(yes) {
-  const btn = document.getElementById('searchBtn')
-  btn.disabled = yes
-  btn.textContent = yes ? '查詢中...' : '查詢'
-}
-
-function setError(msg) {
-  document.getElementById('errMsg').textContent = msg
-}
-
 async function doSearch() {
   const kw = document.getElementById('kwInput').value.trim()
-  const dateFrom = document.getElementById('dateFrom').value
-  const dateTo = document.getElementById('dateTo').value
+  if (!kw) { document.getElementById('errMsg').textContent = '請輸入關鍵字'; return }
+  document.getElementById('errMsg').textContent = ''
 
-  if (!kw && !dateFrom) {
-    setError('請輸入關鍵字或選擇日期')
-    return
-  }
-  setError('')
-  setLoading(true)
+  const btn = document.getElementById('searchBtn')
+  btn.disabled = true; btn.textContent = '查詢中...'
 
   const list = document.getElementById('tenderList')
   const header = document.getElementById('listHeader')
   const stats = document.getElementById('statsRow')
 
-  list.innerHTML = `<div class="state-box"><div class="spinner"></div><br>查詢中...</div>`
+  list.innerHTML = `<div class="state-box"><div class="spinner"></div><br>查詢中，請稍候...</div>`
   header.style.display = 'none'
   stats.style.display = 'none'
 
   try {
-    let records = []
-
-    if (kw) {
-      // 關鍵字搜尋
-      const url = `${API}/searchBrief?query=${encodeURIComponent(kw)}&size=100`
-      const res = await fetch(url)
-      if (!res.ok) throw new Error(`API 回應錯誤 ${res.status}`)
-      const data = await res.json()
-      records = data.records || []
-    } else if (dateFrom) {
-      // 依日期查詢
-      const d = dateFrom.replace(/-/g, '/')
-      const url = `${API}/tender/date/${d}`
-      const res = await fetch(url)
-      if (!res.ok) throw new Error(`API 回應錯誤 ${res.status}`)
-      const data = await res.json()
-      records = data.records || []
-    }
-
-    // 若有 dateTo，在前端再過濾
-    if (dateFrom && dateTo && records.length) {
-      records = records.filter(r => {
-        const d = r.date || ''
-        return d >= dateFrom && d <= dateTo
-      })
-    }
-
+    const url = `${PCC_SEARCH}?query=${encodeURIComponent(kw)}&size=100`
+    const data = await fetchWithFallback(url)
+    const records = data.records || []
     const items = records.map(mapRecord)
 
-    // 更新 stats
     document.getElementById('statCount').textContent = items.length
-    document.getElementById('statKw').textContent = kw || dateFrom
+    document.getElementById('statKw').textContent = kw
     stats.style.display = 'flex'
-
     if (items.length) header.style.display = 'grid'
-
     list.innerHTML = renderRows(items)
 
-    // 更新最後查詢時間
-    const now = new Date()
-    document.getElementById('lastUpdated').textContent =
-      `查詢時間 ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`
-
-  } catch (err) {
-    list.innerHTML = `<div class="state-box"><strong>查詢失敗</strong>${err.message}<br><br><span style="font-size:11px">pcc.g0v.ronny.tw API 可能暫時無法存取，請稍後再試</span></div>`
-    setError('')
+  } catch(err) {
+    list.innerHTML = `
+      <div class="state-box">
+        <strong>查詢失敗</strong>
+        API 目前無法存取（可能因流量限制被封鎖）<br><br>
+        <a href="https://web.pcc.gov.tw/prkms/tender/common/bulletinList" target="_blank"
+           style="color:var(--accent);font-size:13px;">→ 直接前往政府採購網搜尋「${esc(kw)}」</a><br><br>
+        <a href="https://acebidx.com/zh-TW" target="_blank"
+           style="color:var(--accent);font-size:13px;">→ 或使用 ACE 標案查詢</a>
+      </div>`
   } finally {
-    setLoading(false)
+    btn.disabled = false; btn.textContent = '查詢'
   }
 }
 
-function clearForm() {
+function clearAll() {
   document.getElementById('kwInput').value = ''
-  document.getElementById('dateFrom').value = ''
-  document.getElementById('dateTo').value = ''
-  setError('')
+  document.getElementById('errMsg').textContent = ''
   document.getElementById('statsRow').style.display = 'none'
   document.getElementById('listHeader').style.display = 'none'
   document.getElementById('tenderList').innerHTML = `
     <div class="state-box">
-      <strong>輸入條件後按查詢</strong>
-      資料來源：政府電子採購網
+      <strong>輸入關鍵字後按查詢</strong>
+      例：輸入「資訊安全」、「工程」、機關名稱等
     </div>`
 }
 
-// Enter 鍵觸發搜尋
 document.getElementById('kwInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') doSearch()
 })
