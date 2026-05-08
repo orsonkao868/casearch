@@ -3,21 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>標案查詢</title>
+<title>標案追蹤</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
-  --bg: #f3f2ee;
-  --surface: #fff;
-  --border: #e2dfd8;
-  --border-strong: #c5c1b8;
-  --text: #17160f;
-  --text-2: #6a6760;
-  --text-3: #a09c96;
-  --accent: #1a4fc4;
-  --accent-bg: #eef3fd;
+  --bg: #f2f1ed;
+  --surface: #ffffff;
+  --border: #e3e0d8;
+  --border-strong: #c4c0b5;
+  --text: #161510;
+  --text-2: #68655e;
+  --text-3: #9e9a93;
+  --accent: #1847c2;
+  --accent-bg: #edf2fc;
+  --green: #145c35;
+  --green-bg: #edfbf3;
+  --amber: #7c4410;
+  --amber-bg: #fef9ee;
+  --red: #8b1a1a;
+  --red-bg: #fef2f2;
   --radius: 5px;
   --font: 'Noto Sans TC', sans-serif;
   --mono: 'IBM Plex Mono', monospace;
@@ -25,290 +31,734 @@
 html { font-size: 14px; }
 body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; min-height: 100vh; }
 a { color: inherit; text-decoration: none; }
+button { font-family: var(--font); cursor: pointer; }
 
-.header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
-.header-inner { max-width: 1000px; margin: 0 auto; padding: 0 24px; height: 50px; display: flex; align-items: center; justify-content: space-between; }
-.logo { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
-.header-note { font-size: 11px; color: var(--text-3); }
+/* ── Nav ── */
+.nav { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+.nav-inner { max-width: 1040px; margin: 0 auto; padding: 0 20px; height: 48px; display: flex; align-items: center; gap: 4px; }
+.nav-logo { font-size: 14px; font-weight: 600; letter-spacing: -0.02em; margin-right: 16px; flex-shrink: 0; }
+.nav-tab { font-size: 13px; color: var(--text-2); padding: 6px 10px; border-radius: var(--radius); border: none; background: none; transition: background 0.1s, color 0.1s; white-space: nowrap; }
+.nav-tab:hover { background: var(--bg); color: var(--text); }
+.nav-tab.active { background: var(--accent-bg); color: var(--accent); font-weight: 500; }
+.nav-spacer { flex: 1; }
+.nav-saved { font-size: 11px; color: var(--text-3); font-family: var(--mono); }
 
-.main { max-width: 1000px; margin: 0 auto; padding: 28px 24px; }
+/* ── Layout ── */
+.page { display: none; max-width: 1040px; margin: 0 auto; padding: 24px 20px; }
+.page.active { display: block; }
 
-.search-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 20px; }
-.search-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.search-row input, .search-row select {
+/* ── Page title ── */
+.page-title { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 16px; }
+
+/* ── Search bar ── */
+.search-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.search-bar input, .search-bar select {
   font-family: var(--font); font-size: 13px; color: var(--text);
-  background: var(--bg); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 8px 10px; outline: none;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 8px 11px; outline: none;
   transition: border-color 0.15s;
 }
-.search-row input { flex: 1; min-width: 200px; }
-.search-row input::placeholder { color: var(--text-3); }
-.search-row input:focus, .search-row select:focus { border-color: var(--accent); }
-.search-hint { font-size: 11px; color: var(--text-3); margin-top: 10px; line-height: 1.6; }
-.search-hint a { color: var(--accent); }
+.search-bar input { flex: 1; min-width: 200px; }
+.search-bar input::placeholder { color: var(--text-3); }
+.search-bar input:focus, .search-bar select:focus { border-color: var(--accent); }
+.btn { font-size: 13px; font-weight: 500; padding: 8px 15px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); transition: background 0.1s, opacity 0.1s; white-space: nowrap; }
+.btn:hover { background: var(--bg); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { opacity: 0.88; background: var(--accent); }
+.btn-danger { color: var(--red); border-color: #fca5a5; }
+.btn-danger:hover { background: var(--red-bg); }
+.btn-sm { font-size: 11px; padding: 4px 9px; }
 
-.btn { font-family: var(--font); font-size: 13px; font-weight: 500; padding: 8px 16px; border-radius: var(--radius); border: 1px solid transparent; cursor: pointer; transition: opacity 0.1s; white-space: nowrap; }
-.btn-primary { background: var(--accent); color: #fff; }
-.btn-primary:hover { opacity: 0.88; }
-.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-outline { background: var(--surface); color: var(--text-2); border-color: var(--border); }
-.btn-outline:hover { background: var(--bg); }
+/* ── Result info ── */
+.result-info { font-size: 11px; color: var(--text-3); font-family: var(--mono); margin-bottom: 10px; }
 
-.stats-row { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
-.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 16px; }
-.stat-label { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.07em; }
-.stat-value { font-size: 22px; font-weight: 600; font-family: var(--mono); margin-top: 1px; }
-
-.list-header {
+/* ── Table ── */
+.tbl-wrap { overflow-x: auto; }
+.tbl-header {
   display: grid;
-  grid-template-columns: 2.4fr 110px 88px 88px 32px;
-  padding: 6px 14px;
+  grid-template-columns: 2.6fr 1fr 90px 90px 90px 30px;
+  padding: 5px 12px;
   font-size: 10px; font-weight: 500; color: var(--text-3);
   text-transform: uppercase; letter-spacing: 0.07em;
 }
-.tender-list { display: flex; flex-direction: column; gap: 3px; }
+.tbl-header.award-cols { grid-template-columns: 2.2fr 1fr 1fr 90px 90px 30px; }
+
+.rows { display: flex; flex-direction: column; gap: 2px; }
 .row {
   display: grid;
-  grid-template-columns: 2.4fr 110px 88px 88px 32px;
-  align-items: center; padding: 11px 14px;
+  grid-template-columns: 2.6fr 1fr 90px 90px 90px 30px;
+  align-items: center; padding: 10px 12px;
   background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); transition: border-color 0.12s;
-  animation: fadeIn 0.18s ease both;
+  border-radius: var(--radius); transition: border-color 0.1s;
+  animation: up 0.15s ease both;
 }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.row.award-cols { grid-template-columns: 2.2fr 1fr 1fr 90px 90px 30px; }
+@keyframes up { from { opacity:0; transform: translateY(3px); } to { opacity:1; } }
 .row:hover { border-color: var(--border-strong); }
+.row.saved-row { border-left: 2px solid var(--accent); }
 
-.col-main { padding-right: 14px; }
-.tender-name { font-size: 13px; font-weight: 500; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.tender-no { font-size: 10px; color: var(--text-3); font-family: var(--mono); margin-top: 3px; }
-.col-cell { font-size: 12px; color: var(--text-2); font-family: var(--mono); padding-right: 8px; }
-.col-budget { font-size: 13px; color: var(--text); font-weight: 500; }
-.col-link { display: flex; justify-content: center; }
-.ext-btn {
-  display: flex; align-items: center; justify-content: center;
-  width: 26px; height: 26px;
-  border: 1px solid var(--border); border-radius: var(--radius);
-  color: var(--text-3); cursor: pointer; background: none;
-  transition: border-color 0.1s, color 0.1s, background 0.1s;
-}
+.cell-main { padding-right: 12px; overflow: hidden; }
+.c-name { font-size: 13px; font-weight: 500; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.c-no { font-size: 10px; color: var(--text-3); font-family: var(--mono); margin-top: 2px; }
+.c-org { font-size: 12px; color: var(--text-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-right: 8px; }
+.c-num { font-size: 12px; color: var(--text-2); font-family: var(--mono); padding-right: 6px; }
+.c-budget { font-size: 13px; font-weight: 500; color: var(--text); font-family: var(--mono); }
+.c-link { display: flex; justify-content: center; }
+.ext-btn { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-3); background: none; padding: 0; transition: border-color 0.1s, color 0.1s, background 0.1s; }
 .ext-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+.save-btn { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-3); background: none; padding: 0; transition: border-color 0.1s, color 0.1s, background 0.1s; font-size: 13px; }
+.save-btn:hover { border-color: var(--amber); color: var(--amber); background: var(--amber-bg); }
+.save-btn.saved { border-color: var(--amber); color: var(--amber); background: var(--amber-bg); }
 
-.state-box { text-align: center; padding: 56px 24px; color: var(--text-3); font-size: 13px; line-height: 1.9; }
-.state-box strong { display: block; font-size: 15px; color: var(--text-2); margin-bottom: 6px; }
-.spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; margin-bottom: 8px; }
+/* ── Action cell (2 buttons) ── */
+.c-actions { display: flex; gap: 4px; justify-content: flex-end; }
+
+/* ── State ── */
+.state { text-align: center; padding: 52px 24px; color: var(--text-3); font-size: 13px; line-height: 1.9; }
+.state strong { display: block; font-size: 15px; color: var(--text-2); margin-bottom: 6px; }
+.spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.err { color: #991b1b; font-size: 12px; margin-top: 8px; }
+.err-msg { font-size: 12px; color: var(--red); margin-top: 6px; }
 
-.footer { border-top: 1px solid var(--border); padding: 14px 24px; font-size: 11px; color: var(--text-3); text-align: center; margin-top: 40px; }
+/* ── Saved list ── */
+.saved-controls { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+.saved-filter { font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 7px 10px; outline: none; }
+.saved-filter:focus { border-color: var(--accent); }
 
-@media (max-width: 640px) {
-  .list-header { display: none; }
-  .row { grid-template-columns: 1fr auto; }
-  .col-cell:not(.col-budget) { display: none; }
+/* ── Rules ── */
+.rule-form { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+.rule-form-title { font-size: 13px; font-weight: 500; margin-bottom: 12px; }
+.rule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.rule-field label { display: block; font-size: 10px; font-weight: 500; color: var(--text-2); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+.rule-field input, .rule-field select { width: 100%; font-family: var(--font); font-size: 13px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 7px 9px; outline: none; }
+.rule-field input:focus, .rule-field select:focus { border-color: var(--accent); }
+
+.rule-row { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 3px; }
+.rule-tags { display: flex; gap: 5px; flex-wrap: wrap; flex: 1; }
+.tag { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); color: var(--text-2); white-space: nowrap; }
+.tag-accent { background: var(--accent-bg); border-color: #b8cdf8; color: var(--accent); }
+.rule-date { font-size: 10px; color: var(--text-3); font-family: var(--mono); }
+
+/* ── Browse date ── */
+.date-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+.date-bar input[type=date] { font-family: var(--font); font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; outline: none; }
+.date-bar input[type=date]:focus { border-color: var(--accent); }
+.date-quick { display: flex; gap: 4px; }
+.date-quick button { font-size: 11px; padding: 5px 9px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text-2); }
+.date-quick button:hover { background: var(--bg); }
+
+/* ── Award page ── */
+.award-search { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+
+/* ── Tabs inside page ── */
+.sub-tabs { display: flex; gap: 3px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+.sub-tab { font-size: 12px; padding: 6px 12px; border-radius: var(--radius) var(--radius) 0 0; border: none; background: none; color: var(--text-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.sub-tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--accent-bg); }
+.sub-panel { display: none; }
+.sub-panel.active { display: block; }
+
+/* ── Match badge ── */
+.match-badge { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: var(--green-bg); color: var(--green); border: 1px solid #a7f3c8; margin-left: 6px; }
+
+/* ── Footer ── */
+.footer { border-top: 1px solid var(--border); padding: 12px 20px; font-size: 11px; color: var(--text-3); text-align: center; margin-top: 48px; }
+
+@media (max-width: 660px) {
+  .tbl-header { display: none; }
+  .row { grid-template-columns: 1fr auto !important; }
+  .c-org, .c-num, .c-num:not(.c-budget) { display: none; }
 }
 </style>
 </head>
 <body>
 
-<header class="header">
-  <div class="header-inner">
-    <div class="logo">標案查詢</div>
-    <div class="header-note">政府電子採購網</div>
+<nav class="nav">
+  <div class="nav-inner">
+    <span class="nav-logo">標案追蹤</span>
+    <button class="nav-tab active" onclick="showPage('search')">🔍 搜尋</button>
+    <button class="nav-tab" onclick="showPage('browse')">📅 依日期</button>
+    <button class="nav-tab" onclick="showPage('awards')">🏆 決標</button>
+    <button class="nav-tab" onclick="showPage('saved')">⭐ 已儲存</button>
+    <button class="nav-tab" onclick="showPage('rules')">⚙️ 追蹤規則</button>
+    <span class="nav-spacer"></span>
+    <span class="nav-saved" id="navSavedCount"></span>
   </div>
-</header>
+</nav>
 
-<main class="main">
-  <div class="search-wrap">
-    <div class="search-row">
-      <input type="text" id="kwInput" placeholder="輸入案名、機關或案號關鍵字..." />
-      <button class="btn btn-primary" id="searchBtn" onclick="doSearch()">查詢</button>
-      <button class="btn btn-outline" onclick="clearAll()">清除</button>
+<!-- ══════════════════════════════════════
+     頁面 1：關鍵字搜尋
+══════════════════════════════════════ -->
+<div class="page active" id="page-search">
+  <div class="page-title">招標查詢</div>
+  <div class="search-bar">
+    <input type="text" id="s-kw" placeholder="輸入案名或機關名稱..." />
+    <button class="btn btn-primary" id="s-btn" onclick="doSearch()">查詢</button>
+    <button class="btn" onclick="clearSearch()">清除</button>
+  </div>
+  <div class="err-msg" id="s-err"></div>
+  <div class="result-info" id="s-info"></div>
+  <div class="tbl-header" id="s-header" style="display:none">
+    <span>案名 / 案號</span><span>機關</span><span>預算</span>
+    <span>公告日</span><span>截止日</span><span></span>
+  </div>
+  <div class="rows" id="s-rows">
+    <div class="state"><strong>輸入關鍵字後按查詢</strong>資料即時從政府採購網取得</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     頁面 2：依日期瀏覽
+══════════════════════════════════════ -->
+<div class="page" id="page-browse">
+  <div class="page-title">依日期瀏覽公告</div>
+  <div class="date-bar">
+    <input type="date" id="b-date" />
+    <div class="date-quick">
+      <button onclick="setDate(0)">今天</button>
+      <button onclick="setDate(-1)">昨天</button>
+      <button onclick="setDate(-2)">前天</button>
     </div>
-    <div class="search-hint">
-      資料來源：<a href="https://web.pcc.gov.tw" target="_blank">政府電子採購網</a>，透過
-      <a href="https://pcc.g0v.ronny.tw" target="_blank">pcc.g0v.ronny.tw</a> 開放 API 查詢。
-      若查詢失敗可直接前往 <a href="https://web.pcc.gov.tw/prkms/tender/common/bulletinList" target="_blank">採購網搜尋</a>。
+    <button class="btn btn-primary" id="b-btn" onclick="doBrowse()">查詢</button>
+  </div>
+  <div class="err-msg" id="b-err"></div>
+  <div class="result-info" id="b-info"></div>
+  <div class="tbl-header" id="b-header" style="display:none">
+    <span>案名 / 案號</span><span>機關</span><span>預算</span>
+    <span>公告日</span><span>截止日</span><span></span>
+  </div>
+  <div class="rows" id="b-rows">
+    <div class="state"><strong>選擇日期後按查詢</strong>顯示當日所有新公告</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     頁面 3：決標查詢
+══════════════════════════════════════ -->
+<div class="page" id="page-awards">
+  <div class="page-title">決標查詢</div>
+  <div class="search-bar">
+    <input type="text" id="a-kw" placeholder="輸入案名或機關名稱..." />
+    <button class="btn btn-primary" id="a-btn" onclick="doAwards()">查詢</button>
+    <button class="btn" onclick="clearAwards()">清除</button>
+  </div>
+  <div class="err-msg" id="a-err"></div>
+  <div class="result-info" id="a-info"></div>
+  <div class="tbl-header award-cols" id="a-header" style="display:none">
+    <span>案名 / 案號</span><span>機關</span><span>得標廠商</span>
+    <span>決標金額</span><span>決標日</span><span></span>
+  </div>
+  <div class="rows" id="a-rows">
+    <div class="state"><strong>輸入關鍵字查詢決標資料</strong></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     頁面 4：已儲存案件
+══════════════════════════════════════ -->
+<div class="page" id="page-saved">
+  <div class="page-title">已儲存案件</div>
+  <div class="saved-controls">
+    <input class="saved-filter" type="text" id="saved-filter" placeholder="篩選..." oninput="renderSaved()" />
+    <button class="btn btn-danger btn-sm" onclick="clearAllSaved()">清除全部</button>
+  </div>
+  <div class="result-info" id="saved-info"></div>
+  <div class="tbl-header" id="saved-header" style="display:none">
+    <span>案名 / 案號</span><span>機關</span><span>預算</span>
+    <span>公告日</span><span>截止日</span><span></span>
+  </div>
+  <div class="rows" id="saved-rows">
+    <div class="state"><strong>尚未儲存任何案件</strong>在搜尋結果中按 ☆ 儲存</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     頁面 5：追蹤規則
+══════════════════════════════════════ -->
+<div class="page" id="page-rules">
+  <div class="page-title">追蹤規則</div>
+
+  <div class="rule-form">
+    <div class="rule-form-title">新增規則</div>
+    <div class="rule-grid">
+      <div class="rule-field">
+        <label>關鍵字</label>
+        <input type="text" id="r-kw" placeholder="例：資安、AI" />
+      </div>
+      <div class="rule-field">
+        <label>機關名稱</label>
+        <input type="text" id="r-org" placeholder="例：教育部" />
+      </div>
+      <div class="rule-field">
+        <label>預算下限（萬）</label>
+        <input type="number" id="r-bmin" placeholder="例：100" />
+      </div>
+      <div class="rule-field">
+        <label>預算上限（萬）</label>
+        <input type="number" id="r-bmax" placeholder="例：5000" />
+      </div>
     </div>
-    <div class="err" id="errMsg"></div>
+    <div class="err-msg" id="r-err" style="margin-bottom:8px"></div>
+    <button class="btn btn-primary" onclick="addRule()">新增規則</button>
   </div>
 
-  <div class="stats-row" id="statsRow" style="display:none">
-    <div class="stat">
-      <div class="stat-label">查詢結果</div>
-      <div class="stat-value" id="statCount">0</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">關鍵字</div>
-      <div class="stat-value" id="statKw" style="font-size:14px;margin-top:5px">—</div>
-    </div>
+  <div style="font-size:13px;font-weight:500;margin-bottom:10px;">
+    已設定規則 <span id="rule-count" style="font-family:var(--mono);color:var(--text-2)">0</span> 條
+    <button class="btn btn-sm" style="margin-left:10px" onclick="runRulesNow()">▶ 立即比對（依今天日期）</button>
   </div>
 
-  <div class="list-header" id="listHeader" style="display:none">
-    <span>案名 / 案號</span>
-    <span>預算</span>
-    <span>公告日</span>
-    <span>截止日</span>
-    <span></span>
+  <div id="rule-list">
+    <div class="state"><strong>尚未設定任何規則</strong>新增關鍵字或機關條件，按「立即比對」就能找到匹配的案件</div>
   </div>
 
-  <div class="tender-list" id="tenderList">
-    <div class="state-box">
-      <strong>輸入關鍵字後按查詢</strong>
-      例：輸入「資訊安全」、「工程」、機關名稱等
+  <!-- 規則比對結果 -->
+  <div id="rule-results" style="display:none;margin-top:20px">
+    <div class="page-title" style="font-size:14px;margin-bottom:10px">比對結果</div>
+    <div class="result-info" id="rr-info"></div>
+    <div class="tbl-header" id="rr-header" style="display:none">
+      <span>案名 / 案號</span><span>機關</span><span>預算</span>
+      <span>公告日</span><span>截止日</span><span></span>
     </div>
+    <div class="rows" id="rr-rows"></div>
   </div>
-</main>
+</div>
 
 <footer class="footer">
-  資料來源：中華民國政府電子採購網（公共工程委員會）
+  資料來源：政府電子採購網 ／ pcc.g0v.ronny.tw 開放 API
 </footer>
 
 <script>
-// 使用多個 CORS proxy 輪流嘗試，提高可靠度
-const PROXIES = [
-  url => `https://corsproxy.io/?${encodeURIComponent(url)}`,
-  url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-]
-
-const PCC_SEARCH = 'https://pcc.g0v.ronny.tw/api/search'
+// ════════════════════════════════════
+// 工具函式
+// ════════════════════════════════════
+const API = 'https://pcc.g0v.ronny.tw/api'
 
 function fmt(n) {
   n = parseInt(n) || 0
   if (!n) return '—'
-  if (n >= 100000000) return (n / 100000000).toFixed(1) + '億'
-  if (n >= 10000) return Math.round(n / 10000) + '萬'
+  if (n >= 100000000) return (n/100000000).toFixed(1) + '億'
+  if (n >= 10000) return Math.round(n/10000) + '萬'
   return n.toLocaleString()
 }
-function fmtDate(d) {
-  if (!d) return '—'
-  return String(d).slice(0,10).replace(/-/g,'/')
-}
-function extIcon() {
-  return `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1h4v4M11 1L5.5 6.5M5 3H2a1 1 0 00-1 1v6a1 1 0 001 1h6a1 1 0 001-1V8"/></svg>`
-}
-function esc(s) {
-  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+function fd(d) { return d ? String(d).slice(0,10).replace(/-/g,'/') : '—' }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+function today() { return new Date().toISOString().slice(0,10) }
+function dateOffset(n) {
+  const d = new Date(); d.setDate(d.getDate()+n)
+  return d.toISOString().slice(0,10)
 }
 
-async function fetchWithFallback(targetUrl) {
-  // 先嘗試直連
-  try {
-    const r = await fetch(targetUrl, { signal: AbortSignal.timeout(6000) })
-    if (r.ok) return r.json()
-  } catch(_) {}
-
-  // 再嘗試各個 proxy
-  for (const proxy of PROXIES) {
+// ── API fetch with fallback ──
+async function apiFetch(path) {
+  const url = API + path
+  const proxies = [
+    u => u,
+    u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
+    u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+  ]
+  for (const p of proxies) {
     try {
-      const r = await fetch(proxy(targetUrl), { signal: AbortSignal.timeout(8000) })
-      if (r.ok) {
-        const text = await r.text()
-        return JSON.parse(text)
-      }
+      const r = await fetch(p(url), { signal: AbortSignal.timeout(10000) })
+      if (!r.ok) continue
+      const text = await r.text()
+      return JSON.parse(text)
     } catch(_) {}
   }
-  throw new Error('所有查詢方式均失敗')
+  throw new Error('無法連接到 API，請稍後再試')
 }
 
-function mapRecord(r) {
+// ── Map raw record ──
+function mapTender(r) {
   const brief = r.brief || {}
-  // 來源連結：優先用 pcc.g0v 頁面，再用官方採購網
   const filename = r.filename || ''
-  let url = null
-  if (filename) {
-    url = `https://web.pcc.gov.tw/prkms/tender/common/basic/readTenderBasic?primaryKey=${filename}`
-  }
   return {
     name: brief.title || r['標案名稱'] || '（未命名）',
-    no: filename || r['標案案號'] || '',
+    no: filename,
     org: r.unit_name || r['機關名稱'] || '',
     budget: parseInt(brief.amount || r['預算金額'] || 0) || 0,
-    publishDate: r.date || null,
-    deadline: brief.deadline || r['截止投標日期'] || null,
-    url,
+    publishDate: r.date || '',
+    deadline: brief.deadline || r['截止投標日期'] || '',
+    openingTime: r['開標時間'] || brief.opening_date || '',
+    url: filename ? `https://web.pcc.gov.tw/prkms/tender/common/basic/readTenderBasic?primaryKey=${filename}` : '',
+    _id: filename || (r.unit_id + '_' + r.job_number),
   }
 }
 
-function renderRows(items) {
-  if (!items.length) {
-    return `<div class="state-box"><strong>查無結果</strong>請嘗試其他關鍵字</div>`
+function mapAward(r) {
+  const brief = r.brief || {}
+  const filename = r.filename || ''
+  const awards = r.awards || []
+  const firstAward = awards[0] || {}
+  return {
+    name: brief.title || r['標案名稱'] || '（未命名）',
+    no: filename,
+    org: r.unit_name || r['機關名稱'] || '',
+    winner: firstAward.name || firstAward['廠商名稱'] || '—',
+    amount: parseInt(firstAward.amount || firstAward['決標金額'] || 0) || 0,
+    awardDate: r.date || firstAward.date || '',
+    url: filename ? `https://web.pcc.gov.tw/prkms/tender/common/basic/readTenderBasic?primaryKey=${filename}` : '',
+    _id: filename,
   }
-  return items.map((t, i) => `
-    <div class="row" style="animation-delay:${Math.min(i*0.025,0.25)}s">
-      <div class="col-main">
-        <div class="tender-name">${esc(t.name)}</div>
-        ${t.no ? `<div class="tender-no">${esc(t.no)}</div>` : ''}
-      </div>
-      <div class="col-cell col-budget">${fmt(t.budget)}</div>
-      <div class="col-cell">${fmtDate(t.publishDate)}</div>
-      <div class="col-cell">${fmtDate(t.deadline)}</div>
-      <div class="col-link">
-        ${t.url
-          ? `<a class="ext-btn" href="${esc(t.url)}" target="_blank" rel="noreferrer" title="查看採購公告">${extIcon()}</a>`
-          : `<span class="ext-btn" style="opacity:.2;cursor:default">${extIcon()}</span>`}
-      </div>
+}
+
+// ── Icons ──
+function extIcon() {
+  return `<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1h4v4M11 1L5.5 6.5M5 3H2a1 1 0 00-1 1v6a1 1 0 001 1h6a1 1 0 001-1V8"/></svg>`
+}
+function starIcon(filled) {
+  return filled
+    ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`
+    : `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`
+}
+
+// ════════════════════════════════════
+// LocalStorage：儲存的案件
+// ════════════════════════════════════
+function getSaved() { try { return JSON.parse(localStorage.getItem('saved_tenders') || '{}') } catch { return {} } }
+function setSaved(obj) { localStorage.setItem('saved_tenders', JSON.stringify(obj)) }
+function isSaved(id) { return !!getSaved()[id] }
+function toggleSave(tender) {
+  const saved = getSaved()
+  if (saved[tender._id]) { delete saved[tender._id] } else { saved[tender._id] = { ...tender, savedAt: Date.now() } }
+  setSaved(saved)
+  updateNavCount()
+}
+function updateNavCount() {
+  const n = Object.keys(getSaved()).length
+  document.getElementById('navSavedCount').textContent = n ? `已儲存 ${n} 件` : ''
+}
+
+// ════════════════════════════════════
+// LocalStorage：追蹤規則
+// ════════════════════════════════════
+function getRules() { try { return JSON.parse(localStorage.getItem('track_rules') || '[]') } catch { return [] } }
+function setRules(arr) { localStorage.setItem('track_rules', JSON.stringify(arr)) }
+
+// ════════════════════════════════════
+// 頁面切換
+// ════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'))
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'))
+  document.getElementById('page-'+id).classList.add('active')
+  const idx = ['search','browse','awards','saved','rules'].indexOf(id)
+  document.querySelectorAll('.nav-tab')[idx]?.classList.add('active')
+  if (id === 'saved') renderSaved()
+  if (id === 'rules') renderRules()
+}
+
+// ════════════════════════════════════
+// 共用 Row 渲染
+// ════════════════════════════════════
+function renderTenderRow(t, matchedRule) {
+  const saved = isSaved(t._id)
+  const ruleBadge = matchedRule ? `<span class="match-badge">✓ ${esc(matchedRule)}</span>` : ''
+  return `
+  <div class="row ${saved ? 'saved-row' : ''}" id="row-${esc(t._id)}">
+    <div class="cell-main">
+      <div class="c-name">${esc(t.name)}${ruleBadge}</div>
+      ${t.no ? `<div class="c-no">${esc(t.no)}</div>` : ''}
     </div>
-  `).join('')
+    <div class="c-org">${esc(t.org)}</div>
+    <div class="c-num c-budget">${fmt(t.budget)}</div>
+    <div class="c-num">${fd(t.publishDate)}</div>
+    <div class="c-num">${fd(t.deadline)}</div>
+    <div class="c-actions">
+      <button class="save-btn ${saved ? 'saved' : ''}" title="${saved ? '取消儲存' : '儲存案件'}"
+        onclick="handleSave(${JSON.stringify(t).replace(/"/g,'&quot;')})">
+        ${starIcon(saved)}
+      </button>
+      ${t.url ? `<a class="ext-btn" href="${esc(t.url)}" target="_blank" rel="noreferrer" title="查看公告">${extIcon()}</a>`
+               : `<span class="ext-btn" style="opacity:.2">${extIcon()}</span>`}
+    </div>
+  </div>`
 }
 
+function renderAwardRow(t) {
+  return `
+  <div class="row award-cols">
+    <div class="cell-main">
+      <div class="c-name">${esc(t.name)}</div>
+      ${t.no ? `<div class="c-no">${esc(t.no)}</div>` : ''}
+    </div>
+    <div class="c-org">${esc(t.org)}</div>
+    <div class="c-org">${esc(t.winner)}</div>
+    <div class="c-num c-budget">${fmt(t.amount)}</div>
+    <div class="c-num">${fd(t.awardDate)}</div>
+    <div class="c-actions">
+      ${t.url ? `<a class="ext-btn" href="${esc(t.url)}" target="_blank" rel="noreferrer" title="查看公告">${extIcon()}</a>`
+               : `<span class="ext-btn" style="opacity:.2">${extIcon()}</span>`}
+    </div>
+  </div>`
+}
+
+function handleSave(tender) {
+  toggleSave(tender)
+  // 重新渲染這一列的 save button 狀態
+  const row = document.getElementById('row-' + tender._id)
+  if (row) {
+    const saved = isSaved(tender._id)
+    row.classList.toggle('saved-row', saved)
+    const btn = row.querySelector('.save-btn')
+    btn.innerHTML = starIcon(saved)
+    btn.classList.toggle('saved', saved)
+    btn.title = saved ? '取消儲存' : '儲存案件'
+  }
+  updateNavCount()
+}
+
+// ════════════════════════════════════
+// 頁面 1：搜尋
+// ════════════════════════════════════
 async function doSearch() {
-  const kw = document.getElementById('kwInput').value.trim()
-  if (!kw) { document.getElementById('errMsg').textContent = '請輸入關鍵字'; return }
-  document.getElementById('errMsg').textContent = ''
-
-  const btn = document.getElementById('searchBtn')
-  btn.disabled = true; btn.textContent = '查詢中...'
-
-  const list = document.getElementById('tenderList')
-  const header = document.getElementById('listHeader')
-  const stats = document.getElementById('statsRow')
-
-  list.innerHTML = `<div class="state-box"><div class="spinner"></div><br>查詢中，請稍候...</div>`
-  header.style.display = 'none'
-  stats.style.display = 'none'
+  const kw = document.getElementById('s-kw').value.trim()
+  if (!kw) { document.getElementById('s-err').textContent = '請輸入關鍵字'; return }
+  document.getElementById('s-err').textContent = ''
+  setLoading('s', true)
 
   try {
-    const url = `${PCC_SEARCH}?query=${encodeURIComponent(kw)}&size=100`
-    const data = await fetchWithFallback(url)
-    const records = data.records || []
-    const items = records.map(mapRecord)
+    const data = await apiFetch(`/search?query=${encodeURIComponent(kw)}&size=100`)
+    const items = (data.records || []).map(mapTender)
+    showResults('s', items, `共 ${items.length} 筆，關鍵字：${kw}`)
+  } catch(e) {
+    document.getElementById('s-err').textContent = e.message
+    document.getElementById('s-rows').innerHTML = '<div class="state"><strong>查詢失敗</strong>請稍後再試</div>'
+  } finally { setLoading('s', false) }
+}
 
-    document.getElementById('statCount').textContent = items.length
-    document.getElementById('statKw').textContent = kw
-    stats.style.display = 'flex'
-    if (items.length) header.style.display = 'grid'
-    list.innerHTML = renderRows(items)
+function clearSearch() {
+  document.getElementById('s-kw').value = ''
+  document.getElementById('s-err').textContent = ''
+  document.getElementById('s-info').textContent = ''
+  document.getElementById('s-header').style.display = 'none'
+  document.getElementById('s-rows').innerHTML = '<div class="state"><strong>輸入關鍵字後按查詢</strong>資料即時從政府採購網取得</div>'
+}
 
-  } catch(err) {
-    list.innerHTML = `
-      <div class="state-box">
-        <strong>查詢失敗</strong>
-        API 目前無法存取（可能因流量限制被封鎖）<br><br>
-        <a href="https://web.pcc.gov.tw/prkms/tender/common/bulletinList" target="_blank"
-           style="color:var(--accent);font-size:13px;">→ 直接前往政府採購網搜尋「${esc(kw)}」</a><br><br>
-        <a href="https://acebidx.com/zh-TW" target="_blank"
-           style="color:var(--accent);font-size:13px;">→ 或使用 ACE 標案查詢</a>
-      </div>`
-  } finally {
-    btn.disabled = false; btn.textContent = '查詢'
+// ════════════════════════════════════
+// 頁面 2：依日期瀏覽
+// ════════════════════════════════════
+function setDate(offset) {
+  document.getElementById('b-date').value = dateOffset(offset)
+}
+
+async function doBrowse() {
+  const date = document.getElementById('b-date').value
+  if (!date) { document.getElementById('b-err').textContent = '請選擇日期'; return }
+  document.getElementById('b-err').textContent = ''
+  setLoading('b', true)
+
+  try {
+    const ymd = date.replace(/-/g, '/')
+    const data = await apiFetch(`/tender/date/${ymd}`)
+    const items = (data.records || []).map(mapTender)
+    showResults('b', items, `${date} 共 ${items.length} 筆公告`)
+  } catch(e) {
+    document.getElementById('b-err').textContent = e.message
+    document.getElementById('b-rows').innerHTML = '<div class="state"><strong>查詢失敗</strong>請稍後再試</div>'
+  } finally { setLoading('b', false) }
+}
+
+// ════════════════════════════════════
+// 頁面 3：決標查詢
+// ════════════════════════════════════
+async function doAwards() {
+  const kw = document.getElementById('a-kw').value.trim()
+  if (!kw) { document.getElementById('a-err').textContent = '請輸入關鍵字'; return }
+  document.getElementById('a-err').textContent = ''
+  setLoading('a', true)
+
+  try {
+    const data = await apiFetch(`/searchAward?query=${encodeURIComponent(kw)}&size=100`)
+    const items = (data.records || []).map(mapAward)
+    // 決標用獨立渲染
+    const header = document.getElementById('a-header')
+    const rows = document.getElementById('a-rows')
+    const info = document.getElementById('a-info')
+    info.textContent = `共 ${items.length} 筆，關鍵字：${kw}`
+    if (items.length) { header.style.display = 'grid' } else { header.style.display = 'none' }
+    rows.innerHTML = items.length
+      ? items.map(renderAwardRow).join('')
+      : '<div class="state"><strong>查無決標資料</strong></div>'
+  } catch(e) {
+    document.getElementById('a-err').textContent = e.message
+    document.getElementById('a-rows').innerHTML = '<div class="state"><strong>查詢失敗</strong>請稍後再試</div>'
+  } finally { setLoading('a', false) }
+}
+
+function clearAwards() {
+  document.getElementById('a-kw').value = ''
+  document.getElementById('a-err').textContent = ''
+  document.getElementById('a-info').textContent = ''
+  document.getElementById('a-header').style.display = 'none'
+  document.getElementById('a-rows').innerHTML = '<div class="state"><strong>輸入關鍵字查詢決標資料</strong></div>'
+}
+
+// ════════════════════════════════════
+// 頁面 4：已儲存
+// ════════════════════════════════════
+function renderSaved() {
+  const saved = getSaved()
+  const filter = document.getElementById('saved-filter').value.toLowerCase()
+  let items = Object.values(saved).sort((a,b) => b.savedAt - a.savedAt)
+  if (filter) items = items.filter(t => t.name.toLowerCase().includes(filter) || t.org.toLowerCase().includes(filter))
+
+  const header = document.getElementById('saved-header')
+  const rows = document.getElementById('saved-rows')
+  const info = document.getElementById('saved-info')
+
+  info.textContent = `共 ${Object.keys(saved).length} 件，顯示 ${items.length} 件`
+  if (!items.length) {
+    header.style.display = 'none'
+    rows.innerHTML = '<div class="state"><strong>尚未儲存任何案件</strong>在搜尋結果中按 ☆ 儲存</div>'
+    return
+  }
+  header.style.display = 'grid'
+  rows.innerHTML = items.map(t => renderTenderRow(t)).join('')
+}
+
+function clearAllSaved() {
+  if (!confirm('確定清除所有儲存的案件？')) return
+  localStorage.removeItem('saved_tenders')
+  updateNavCount()
+  renderSaved()
+}
+
+// ════════════════════════════════════
+// 頁面 5：追蹤規則
+// ════════════════════════════════════
+function addRule() {
+  const kw = document.getElementById('r-kw').value.trim()
+  const org = document.getElementById('r-org').value.trim()
+  const bmin = document.getElementById('r-bmin').value
+  const bmax = document.getElementById('r-bmax').value
+  document.getElementById('r-err').textContent = ''
+
+  if (!kw && !org) { document.getElementById('r-err').textContent = '請至少填關鍵字或機關名稱'; return }
+
+  const rules = getRules()
+  rules.push({
+    id: Date.now(),
+    keyword: kw,
+    org,
+    budgetMin: bmin ? parseInt(bmin) * 10000 : null,
+    budgetMax: bmax ? parseInt(bmax) * 10000 : null,
+    createdAt: today(),
+  })
+  setRules(rules)
+  document.getElementById('r-kw').value = ''
+  document.getElementById('r-org').value = ''
+  document.getElementById('r-bmin').value = ''
+  document.getElementById('r-bmax').value = ''
+  renderRules()
+}
+
+function deleteRule(id) {
+  setRules(getRules().filter(r => r.id !== id))
+  renderRules()
+}
+
+function renderRules() {
+  const rules = getRules()
+  document.getElementById('rule-count').textContent = rules.length
+  const el = document.getElementById('rule-list')
+  if (!rules.length) {
+    el.innerHTML = '<div class="state"><strong>尚未設定任何規則</strong>新增關鍵字或機關條件，按「立即比對」就能找到匹配的案件</div>'
+    return
+  }
+  el.innerHTML = rules.map(r => {
+    const tags = []
+    if (r.keyword) tags.push(`<span class="tag tag-accent">關鍵字：${esc(r.keyword)}</span>`)
+    if (r.org) tags.push(`<span class="tag tag-accent">機關：${esc(r.org)}</span>`)
+    if (r.budgetMin) tags.push(`<span class="tag">≥ ${fmt(r.budgetMin)}</span>`)
+    if (r.budgetMax) tags.push(`<span class="tag">≤ ${fmt(r.budgetMax)}</span>`)
+    return `
+    <div class="rule-row">
+      <div class="rule-tags">${tags.join('')}</div>
+      <span class="rule-date">${r.createdAt}</span>
+      <button class="btn btn-danger btn-sm" onclick="deleteRule(${r.id})">刪除</button>
+    </div>`
+  }).join('')
+}
+
+function matchesRule(tender, rule) {
+  if (rule.keyword) {
+    const kw = rule.keyword.toLowerCase()
+    if (!tender.name.toLowerCase().includes(kw) && !tender.org.toLowerCase().includes(kw)) return false
+  }
+  if (rule.org && !tender.org.includes(rule.org)) return false
+  if (rule.budgetMin && tender.budget < rule.budgetMin) return false
+  if (rule.budgetMax && tender.budget > rule.budgetMax) return false
+  return true
+}
+
+async function runRulesNow() {
+  const rules = getRules()
+  if (!rules.length) { alert('請先新增追蹤規則'); return }
+
+  document.getElementById('rr-rows').innerHTML = '<div class="state"><div class="spinner"></div></div>'
+  document.getElementById('rule-results').style.display = 'block'
+  document.getElementById('rr-info').textContent = '比對中...'
+  document.getElementById('rr-header').style.display = 'none'
+
+  try {
+    const ymd = today().replace(/-/g, '/')
+    const data = await apiFetch(`/tender/date/${ymd}`)
+    const allTenders = (data.records || []).map(mapTender)
+
+    const matched = []
+    for (const tender of allTenders) {
+      for (const rule of rules) {
+        if (matchesRule(tender, rule)) {
+          const label = rule.keyword || rule.org
+          matched.push({ ...tender, _matchedRule: label })
+          break
+        }
+      }
+    }
+
+    document.getElementById('rr-info').textContent = `今日 ${allTenders.length} 筆公告中，比對到 ${matched.length} 筆`
+    if (matched.length) {
+      document.getElementById('rr-header').style.display = 'grid'
+      document.getElementById('rr-rows').innerHTML = matched.map(t => renderTenderRow(t, t._matchedRule)).join('')
+    } else {
+      document.getElementById('rr-rows').innerHTML = '<div class="state"><strong>今日無符合規則的案件</strong></div>'
+    }
+  } catch(e) {
+    document.getElementById('rr-rows').innerHTML = `<div class="state"><strong>比對失敗</strong>${e.message}</div>`
   }
 }
 
-function clearAll() {
-  document.getElementById('kwInput').value = ''
-  document.getElementById('errMsg').textContent = ''
-  document.getElementById('statsRow').style.display = 'none'
-  document.getElementById('listHeader').style.display = 'none'
-  document.getElementById('tenderList').innerHTML = `
-    <div class="state-box">
-      <strong>輸入關鍵字後按查詢</strong>
-      例：輸入「資訊安全」、「工程」、機關名稱等
-    </div>`
+// ════════════════════════════════════
+// 共用 helpers
+// ════════════════════════════════════
+function setLoading(prefix, yes) {
+  const btn = document.getElementById(prefix + '-btn')
+  if (!btn) return
+  btn.disabled = yes
+  btn.textContent = yes ? '查詢中...' : '查詢'
+  if (yes) {
+    document.getElementById(prefix + '-rows').innerHTML = '<div class="state"><div class="spinner"></div></div>'
+    document.getElementById(prefix + '-header').style.display = 'none'
+    document.getElementById(prefix + '-info').textContent = ''
+  }
 }
 
-document.getElementById('kwInput').addEventListener('keydown', e => {
-  if (e.key === 'Enter') doSearch()
-})
+function showResults(prefix, items, infoText) {
+  document.getElementById(prefix + '-info').textContent = infoText
+  const header = document.getElementById(prefix + '-header')
+  if (items.length) { header.style.display = 'grid' } else { header.style.display = 'none' }
+  document.getElementById(prefix + '-rows').innerHTML = items.length
+    ? items.map(t => renderTenderRow(t)).join('')
+    : '<div class="state"><strong>查無結果</strong>請嘗試其他關鍵字</div>'
+}
+
+// ── Enter key ──
+document.getElementById('s-kw').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch() })
+document.getElementById('a-kw').addEventListener('keydown', e => { if (e.key === 'Enter') doAwards() })
+
+// ── Init ──
+updateNavCount()
+document.getElementById('b-date').value = today()
 </script>
 </body>
 </html>
